@@ -6,7 +6,7 @@ Esta etapa ainda não foi implantada. A conta Google da equipe deve ser propriet
 Criar abas privadas:
 - `Projetos`: catálogo oficial importado do JSON.
 - `Codigos`: hashes SHA-256 dos códigos individuais e estado.
-- `Avaliacoes`: request_id, hash_codigo, id_projeto, quatro notas, nota ponderada, timestamp e estado.
+- `Avaliacoes`: request_id, hash_codigo, id_projeto, quatro notas, média aritmética, timestamp e estado.
 - `Configuracao`: votação aberta/fechada, período, mínimo do ranking (5) e versão do catálogo.
 
 ## Regras obrigatórias do backend
@@ -14,7 +14,7 @@ Criar abas privadas:
 - Validar o código no servidor em cada envio; armazenar somente seu hash.
 - Usar LockService para verificar e gravar atomicamente o par (hash_codigo, id_projeto).
 - Mesmo código pode avaliar projetos diferentes, mas não repetir o mesmo projeto.
-- Recalcular a nota ponderada no servidor.
+- Recalcular a média aritmética no servidor.
 - Implementar idempotência por id_requisicao e só confirmar depois de recibo confiável.
 - Ranking público contém somente agregados, separado por modalidade e com mínimo de cinco avaliações.
 - Nunca usar `no-cors` como confirmação de envio.
