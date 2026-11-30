@@ -49,7 +49,7 @@ O backend de avaliações foi adicionado em `apps-script/Code.gs`. Ele oferece l
 - `POST publicAction=submitEvaluation`: envio por formulário em iframe, sem token secreto no navegador.
 
 ## Regras implementadas
-- Quatro notas inteiras de 1 a 5; pesos 30%, 30%, 25% e 15%.
+- Quatro notas inteiras de 1 a 5; média aritmética simples dos quatro critérios, sem pesos.
 - Código normalizado e validado no servidor; planilha guarda somente hash SHA-256 com pepper.
 - Um código pode avaliar projetos diferentes, mas não repetir o mesmo projeto.
 - `LockService` serializa a verificação e a gravação para impedir duplicidade concorrente.
