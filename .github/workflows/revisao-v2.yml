@@ -1,7 +1,7 @@
 name: Revisao v2 - testes isolados
 on:
   push:
-    branches: [revisao-v2, revisao-v2-1, catalogo-intercalado, ranking-posicoes, corrigir-envio, navegacao-status, voltar-acessivel]
+    branches: [revisao-v2, revisao-v2-1, catalogo-intercalado, ranking-posicoes, corrigir-envio, navegacao-status, voltar-acessivel, media-aritmetica]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -78,7 +78,7 @@ jobs:
               await expect(page.getByText('Preencha o código e os quatro critérios antes de continuar.')).toBeVisible();
               const ratings=await page.locator('.criterion').all();
               for(let i=0;i<4;i++) await ratings[i].getByRole('button',{name:new RegExp('^'+[4,5,4,3][i]+' -')}).click();
-              await expect(page.locator('.score-preview strong')).toHaveText('4.15');
+              await expect(page.locator('.score-preview strong')).toHaveText('4.00');
               await expect(page.getByText('4 de 4 critérios preenchidos')).toBeVisible();
               expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
               await page.locator('nav:visible').getByRole('button',{name:'Ranking',exact:true}).click();

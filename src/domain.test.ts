@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { calcularNota, normalizarBusca, validarCatalogo, intercalarModalidades, ordenarRanking, type Projeto } from './domain';
 
 describe('regras de avaliação', () => {
-  it('calcula a nota ponderada do exemplo oficial', () => {
-    expect(calcularNota([4, 5, 4, 3])).toBeCloseTo(4.15);
+  it('calcula a média aritmética com quatro critérios de igual importância', () => {
+    expect(calcularNota([4, 5, 4, 3])).toBe(4);
+    expect(calcularNota([1, 2, 3, 4])).toBe(2.5);
+    expect(calcularNota([4, 5, 5, 5])).toBe(4.75);
+    expect(calcularNota([5, 5, 5, 5])).toBe(5);
   });
   it('rejeita notas ausentes, decimais e fora da escala', () => {
     expect(() => calcularNota([4, 5, 4])).toThrow();

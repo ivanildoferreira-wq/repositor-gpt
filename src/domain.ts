@@ -4,7 +4,6 @@ export type Projeto = {
   data: string; inicio: string; fim: string; formato: string; local: string;
   fontes: string[];
 };
-export const PESOS = [0.30, 0.30, 0.25, 0.15] as const;
 export const CRITERIOS = [
   'Criatividade e inovação',
   'Clareza da apresentação',
@@ -14,7 +13,7 @@ export const CRITERIOS = [
 export function calcularNota(notas: number[]): number {
   if (notas.length !== 4 || notas.some(n => !Number.isInteger(n) || n < 1 || n > 5))
     throw new Error('Informe quatro notas inteiras entre 1 e 5.');
-  return notas.reduce((total, nota, i) => total + nota * PESOS[i], 0);
+  return notas.reduce((total, nota) => total + nota, 0) / notas.length;
 }
 export function normalizarBusca(value: string): string {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim();

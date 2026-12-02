@@ -11,7 +11,7 @@ function doGet(e) {
     if (action === "projects") result = publicProjects_();
     else if (action === "ranking") result = publicRanking_();
     else if (action === "receipt") result = publicReceipt_(e);
-    else if (action === "health") result = { ok: true, service: "universo-if-avalia", version: "2.1.0" };
+    else if (action === "health") result = { ok: true, service: "universo-if-avalia", version: "2.2.0" };
     else throw new Error("Ação pública não reconhecida.");
     return output_(e, { ok: true, result: result });
   } catch (err) {
@@ -125,7 +125,7 @@ function publicReceipt_(e) {
   if (!votes) throw new Error("Aba de avaliações indisponível.");
   const row = findValue_(votes, 1, requestId);
   if (!row) return { received: false };
-  const score = Number(votes.getRange(row, 8).getValue());
+  const score = mediaAritmetica_(votes.getRange(row, 4, 1, 4).getValues()[0]);
   return { received: true, score: score };
 }
 
@@ -136,7 +136,9 @@ function publicRanking_() {
   const rows = sh.getRange(2,1,sh.getLastRow()-1,9).getValues();
   const sums = {};
   rows.forEach(r => {
-    const id=String(r[2] || ""), score=Number(r[7]);
+    const id=String(r[2] || "");
+    let score;
+    try { score=mediaAritmetica_(r.slice(3,7)); } catch(e) { return; }
     if (!id || !isFinite(score) || score<1 || score>5) return;
     if (!sums[id]) sums[id]={total:0,count:0};
     sums[id].total+=score; sums[id].count++;
@@ -147,6 +149,12 @@ function publicRanking_() {
     .map(id=>({id:id,titulo:byId[id].titulo,modalidade:byId[id].modalidade,
       media:Number((sums[id].total/sums[id].count).toFixed(2)),avaliacoes:sums[id].count}))
     .sort((a,b)=>a.modalidade.localeCompare(b.modalidade)||b.media-a.media||b.avaliacoes-a.avaliacoes);
+}
+// A coluna H mantém o cabeçalho legado por compatibilidade. O ranking e os
+// recibos recalculam a média diretamente das quatro notas, inclusive as antigas.
+function mediaAritmetica_(scores) {
+  if (!Array.isArray(scores) || scores.length!==4 || scores.some(n=>!Number.isInteger(n)||n<1||n>5)) throw new Error("Informe quatro notas inteiras entre 1 e 5.");
+  return scores.reduce((total,n)=>total+n,0)/4;
 }
 function submitEvaluation_(p) {
   if (!p || !/^[A-Za-z0-9_-]{12,80}$/.test(String(p.requestId||""))) throw new Error("Identificador da solicitação inválido.");
@@ -170,7 +178,7 @@ function submitEvaluation_(p) {
       if (String(prior[0])!==digest || String(prior[1])!==projectId ||
           scores.some((v,i)=>Number(prior[i+2])!==v))
         throw new Error("Identificador de solicitação já utilizado.");
-      return { accepted:true, duplicateRequest:true, score:Number(prior[6]), message:"Esta solicitação já foi registrada." };
+      return { accepted:true, duplicateRequest:true, score:mediaAritmetica_(prior.slice(2,6)), message:"Esta solicitação já foi registrada." };
     }
     const codeRow=findValue_(codes,1,digest);
     if (!codeRow) throw new Error("Código não reconhecido.");
@@ -178,10 +186,10 @@ function submitEvaluation_(p) {
     const state=participationState_(votes,digest,Date.now());
     if (state.projectIds.includes(projectId)) throw new Error("Este código já avaliou este projeto.");
     if (state.waitMs>0) throw new Error("Pausa obrigatória. Aguarde "+Math.ceil(state.waitMs/60000)+" minuto(s) para continuar.");
-    const weighted=Number((scores[0]*.30+scores[1]*.30+scores[2]*.25+scores[3]*.15).toFixed(2));
-    votes.appendRow([p.requestId,digest,projectId,scores[0],scores[1],scores[2],scores[3],weighted,new Date()]);
+    const score=mediaAritmetica_(scores);
+    votes.appendRow([p.requestId,digest,projectId,scores[0],scores[1],scores[2],scores[3],score,new Date()]);
     SpreadsheetApp.flush();
-    return { accepted:true,score:weighted,message:"Avaliação registrada com sucesso." };
+    return { accepted:true,score:score,message:"Avaliação registrada com sucesso." };
   } finally { lock.releaseLock(); }
 }
 function findValue_(sh,col,value) {
